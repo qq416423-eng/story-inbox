@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>剧情投稿箱 · 故事来信</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2e9;color:#193f38;font:16px/1.65 system-ui,"PingFang SC",sans-serif}main{max-width:720px;margin:auto;padding:22px 16px 50px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{margin:0 3px 26px}nav b{letter-spacing:2px}a,button{color:#176353;text-underline-offset:4px;font:inherit;cursor:pointer}a{font-size:14px}header{position:relative;padding:8px 4px 20px}svg{position:absolute;right:2%;top:0;width:25%;max-width:138px}small{letter-spacing:3px;font:bold 11px monospace;color:#a43d24}h1{font: bold clamp(32px,6vw,46px)/1.2 serif;letter-spacing:2px;margin:8px 0 12px}p{margin:6px 0;color:#53645d;font-size:14px}form{border:1px solid #deded2;background:#fffefa;padding:clamp(16px,4vw,32px);border-radius:18px;box-shadow:0 8px 25px #30351d09}label{display:block;font-weight:650;font-size:15px}input,textarea,select{color:#203f36;background:#faf9f4;border:1px solid #dcded3;border-radius:9px;width:100%;padding:12px;font:inherit;margin:6px 0 17px;outline-color:#218571}textarea{min-height:245px;resize:vertical;line-height:1.85;margin-bottom:0}select{height:52px}.row label{flex:1;min-width:0}span,output{font-size:13px;color:#5c706a}button{border:none;background:none;padding:8px 0;font-size:14px}button[type=submit],.action{display:block;text-align:center;width:100%;border-radius:10px;background:#166050;color:white;font-size:16px;font-weight:bold;padding:14px;margin:14px 0 6px;text-decoration:none}button:active,.action:active{opacity:.75}.agree{font-weight:400;font-size:14px;margin-top:14px}.agree input{width:17px;height:17px;vertical-align:middle;margin:0 6px 2px 0;accent-color:#166050}footer{text-align:center;margin-top:18px;font-size:14px}dialog{border:none;border-radius:16px;max-width:min(420px,92vw);color:inherit;padding:24px}dialog::backdrop{background:#10281f77}h3{margin:0 0 8px}#copy{width:100%;color:#a43d24;font-weight:bold}#manual{min-height:110px}#count{white-space:nowrap}
+</style>
+<main>
+<nav><b>✉ 故事来信</b><a href="https://github.com/qq416423-eng/story-inbox/issues">浏览投稿 ↗</a></nav>
+<header><small>STORY INBOX</small><h1>剧情投稿箱</h1>
+<svg viewBox="0 0 152 118" aria-hidden="true"><g transform="rotate(10 80 60)" stroke="#194c41" stroke-width="2" stroke-linejoin="round"><path fill="#ed9663" d="M22 47 76 5l56 42v59H22Z"/><path fill="#fffdf4" d="M35 79V22h84v58Z"/><path d="M48 37h39m-39 9h56m-56 9h49"/><path fill="#96cbb1" d="M22 47 77 81l55-34v59H22Z"/><path fill="#badfc8" d="M22 106 77 68l55 38Z"/><circle cx="77" cy="76" r="10" fill="#ef8050"/></g><path fill="#ea7644" d="m14 14 3 9 9 3-9 3-3 9-3-9-9-3 9-3zm123 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>
+<p>写下你的故事，和群友一起讨论。</p>
+<p>投稿需登录 GitHub，正文和账号将公开。请勿填写个人隐私。</p></header>
+<form id="editor">
+<label>作品标题<input id="subject" maxlength="80" required placeholder="给故事起个名字"></label>
+<div class="row"><label>笔名 <span>选填</span><input id="author" maxlength="30" placeholder="你的昵称"></label>
+<label>投稿类型<select id="kind"><option>完整剧情</option><option>剧情片段</option><option>角色设定</option><option>世界观</option><option>灵感提案</option></select></label></div>
+<div class="row"><label for="story">剧情正文</label><span id="count"></span></div>
+<textarea id="story" required maxlength="50000" placeholder="从一个场景、一句对白，或一个意想不到的转折开始……"></textarea>
+<div class="row"><output id="state"></output><button type="button" id="clearDraft">清空草稿</button></div>
+<label class="agree"><input type="checkbox" required id="agree">我有权投稿并同意公开展示</label>
+<button type="submit">前往 GitHub 确认投稿 →</button>
+<p>请在下一页核对正文，点击「Create」完成投稿。返回本页可找回草稿。</p>
+</form>
+<footer><a href="https://github.com/qq416423-eng/story-inbox/issues/new?template=story.yml">长篇投稿 · 直接在 GitHub 填写 ↗</a><p>QQ 内打不开时，请用手机浏览器打开本页。</p></footer>
+<dialog id="long"><h3>长文需要分两步提交</h3><p>链接装不下全文。请先复制稿件，再打开 GitHub，粘贴到正文栏并点击「Create」。</p><button id="copy">① 复制完整稿件</button><textarea id="manual" readonly hidden aria-label="完整稿件"></textarea><a class="action" id="next">② 打开投稿页</a><button onclick="this.closest('dialog').close()">返回编辑</button></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id),fields=['subject','author','kind','story'],key='story-inbox.v1',base='https://github.com/qq416423-eng/story-inbox/issues/new';
+function update(save){
+ $('count').textContent=$('story').value.length+' / 50000';
+ if(save)try{localStorage.setItem(key,JSON.stringify(fields.map(k=>$(k).value)));$('state').textContent='草稿已保存到本机'}catch{$('state').textContent='本机无法保存草稿'}
+}
+try{let draft=JSON.parse(localStorage.getItem(key));if(draft){fields.forEach((k,i)=>$(k).value=draft[i]);$('state').textContent='已恢复本机草稿'}}catch{}
+update(false);
+$('editor').oninput=e=>{e.target.setCustomValidity('');update(true)};
+$('clearDraft').onclick=()=>{if(confirm('确定清空本机草稿？此操作无法撤销。')){$('editor').reset();fields.forEach(k=>$(k).setCustomValidity(''));try{localStorage.removeItem(key);$('state').textContent='已清空'}catch{$('state').textContent='无法删除本机记录'}update(false)}};
+$('editor').onsubmit=e=>{
+ e.preventDefault();
+ for(const k of ['subject','story'])if(!$(k).value.trim()){$(k).setCustomValidity('请填写内容');$(k).reportValidity();return}
+ const [title,name,type,body]=fields.map(k=>$(k).value.trim());
+ const url=base+'?title='+encodeURIComponent('【'+type+'】'+title);
+ const content='笔名：'+(name||'未署名')+'\n\n'+body;
+ const full=url+'&body='+encodeURIComponent(content);
+ if(full.length<=1900){location.assign(full);return}
+ $('next').href=url;$('manual').value=content;$('manual').hidden=true;$('copy').textContent='① 复制完整稿件';$('long').showModal()
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('manual').value);$('copy').textContent='已复制，请继续第②步'}catch{$('manual').hidden=false;$('manual').select();$('copy').textContent='请长按下方文字全选复制'}};
+</script></html>
