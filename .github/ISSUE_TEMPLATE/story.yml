@@ -1,0 +1,26 @@
+name: 剧情投稿
+description: 直接填写长篇剧情，提交后所有人可见
+title: "【剧情】"
+body:
+  - type: markdown
+    attributes:
+      value: "请在上方标题栏补充作品名。投稿公开，请勿填写联系方式或其他隐私信息。"
+  - type: input
+    id: author
+    attributes:
+      label: 笔名
+      placeholder: 可留空，GitHub 用户名仍会显示
+  - type: textarea
+    id: story
+    attributes:
+      label: 剧情正文
+      placeholder: 在这里写下你的故事……
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 公开投稿
+      options:
+        - label: 我有权投稿并同意公开展示
+          required: true
